@@ -1,0 +1,78 @@
+# YOLOv8 学生课堂行为检测系统 - Docker Compose
+# 使用方法: docker-compose up -d --build
+
+version: "3.8"
+
+services:
+  # MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: yoloai-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: yoloai
+      MYSQL_CHARSET: utf8mb4
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/yoloai.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # YOLOv8 检测服务 (Flask)
+  detection:
+    build:
+      context: ./classbehaviordetection_flask
+      dockerfile: Dockerfile
+    container_name: yoloai-detection
+    ports:
+      - "5000:5000"
+    environment:
+      - MODEL_PATH=weights/best.pt
+      - CONF_THRESHOLD=0.5
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+    volumes:
+      - detection_outputs:/app/outputs
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Spring Boot 后端
+  backend:
+    build:
+      context: ./classbehaviordetection_web_springboot
+      dockerfile: Dockerfile
+    container_name: yoloai-backend
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/yoloai?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root123
+      - DETECTION_SERVICE_URL=http://detection:5000
+    depends_on:
+      - mysql
+      - detection
+    restart: unless-stopped
+
+  # Vue 前端
+  frontend:
+    build:
+      context: ./classbehaviordetection_web_vue
+      dockerfile: Dockerfile
+    container_name: yoloai-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  detection_outputs:

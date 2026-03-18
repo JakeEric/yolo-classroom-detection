@@ -1,0 +1,47 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+yolo_detect/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Model weights (large files)
+*.pt
+*.pth
+*.onnx
+!weights/.gitkeep
+
+# Node
+node_modules/
+dist/
+
+# Java
+target/
+*.jar
+*.class
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env files
+.env
+.env.local
+
+# Upload directories
+uploads/
+outputs/
+
+# Logs
+*.log
+logs/

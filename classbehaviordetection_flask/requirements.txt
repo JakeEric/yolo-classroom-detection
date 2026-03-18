@@ -1,0 +1,11 @@
+# YOLOv8 学生课堂行为检测 - Flask 服务依赖
+torch>=2.0.0
+torchvision>=0.15.0
+ultralytics>=8.0.0
+flask>=3.0.0
+flask-socketio>=5.3.0
+flask-cors>=4.0.0
+opencv-python-headless>=4.8.0
+numpy>=1.24.0
+requests>=2.31.0
+Pillow>=10.0.0
